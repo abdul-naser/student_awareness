@@ -1,0 +1,8 @@
+UPDATE awareness_programme ap
+SET ap.school_code = (
+    SELECT s.code
+    FROM schools s
+    WHERE LEFT(ap.school_name, 4) = LEFT(s.name, 4)
+    LIMIT 1
+)
+WHERE ap.school_code IS NULL;

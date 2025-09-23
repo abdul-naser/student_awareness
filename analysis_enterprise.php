@@ -21,8 +21,7 @@
         </div>
     <!-- ---------------------------- -->
     
-    <div id="searchresult">
-    </div>
+   
 
     <?php
    $currentYear = date('Y');
@@ -76,7 +75,17 @@
     : "$previousYear AND $currentYear";
  
     // $previousYear = $currentYear + 1;
-$query2 = $mysqli->query("SELECT * FROM awareness_programme WHERE name_enterprise = '$name_enterprise' AND YEAR(date) BETWEEN $condition");
+// $query2 = $mysqli->query("SELECT * FROM awareness_programme WHERE name_enterprise = '$name_enterprise' AND YEAR(date) BETWEEN $condition");
+
+$query2 = $mysqli->query("
+    SELECT ap.*, s.wilayat AS wilayatSchool
+    FROM awareness_programme ap
+    INNER JOIN schools s 
+        ON ap.school_code = s.code
+    WHERE ap.name_enterprise = '$name_enterprise'
+      AND YEAR(ap.date) BETWEEN $condition
+");
+
 
     $noAllProgram = mysqli_num_rows($query2);
     echo $noAllProgram;
@@ -106,37 +115,37 @@ $query2 = $mysqli->query("SELECT * FROM awareness_programme WHERE name_enterpris
     }
 
 
-    if($innerRow['wilayat'] === 'صحار') {
+    if($innerRow['wilayatSchool'] === 'صــحار') {
         $countSohar++;
 
     }
 
     
-    if($innerRow['wilayat'] === 'شناص') {
+    if($innerRow['wilayatSchool'] === 'شـناص') {
         $countShinas++;
 
     }
 
     
-    if($innerRow['wilayat'] === 'لوى') {
+    if($innerRow['wilayatSchool'] === 'لـوى') {
         $countLiwa++;
 
     }
 
     
-    if($innerRow['wilayat'] === 'صحم') {
+    if($innerRow['wilayatSchool'] === 'صــحم') {
         $countSaham++;
 
     }
 
     
-    if($innerRow['wilayat'] === 'الخابورة') {
+    if($innerRow['wilayatSchool'] === 'الخابورة') {
         $countKhaboura++;
 
     }
 
     
-    if($innerRow['wilayat'] === 'السويق') {
+    if($innerRow['wilayatSchool'] === 'السـويق') {
         $countSuwaiq++;
 
     }

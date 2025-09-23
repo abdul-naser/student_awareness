@@ -39,7 +39,7 @@ function getAcademicTerm($inputDate) {
 
 <form method="post" action="" class="printHidden " style="display: flex; justify-content: center; ">
 <div class="row liveSearch" style="margin-left: 20px;">
-        <input type="text"  id="live_search"  placeholder="بحث..."  class=""/>
+        <input type="text"  id="live_search"  placeholder="بحث..."  class=""/> 
          
             </div>
 
@@ -54,7 +54,7 @@ function getAcademicTerm($inputDate) {
         const startYear = 2023;
         const currentYear = new Date().getFullYear() + 1; // السنة القادمة
 
-        for (let year = startYear; year < currentYear; year++) {
+        for (let year = startYear; year < currentYear; year++) { 
             const option = document.createElement('option');
             option.value = `${year + 1}/${year}`;
             option.textContent = `${year + 1}/${year}`;
@@ -78,6 +78,8 @@ function getAcademicTerm($inputDate) {
 <div id="searchresult">
 </div>
 
+<button id="deleteSelected"  class="printer printHidden"><img src="images/trash.png" alt=""></button>
+
     <form action="" id="form-data">
         <input type="hidden" name="id" value="">
 
@@ -91,6 +93,10 @@ function getAcademicTerm($inputDate) {
                     </colgroup> -->
                     <thead >
                         <tr >
+        <th>
+            <!-- <input type="checkbox" id="selectAll"> -->
+        </th>
+
                         <th >م</th>
                         <th >اليوم</th>
 
@@ -116,7 +122,16 @@ function getAcademicTerm($inputDate) {
                     <?php 
                     $listNo = 1;
 
-                    $query = $mysqli->query("SELECT * FROM `awareness_programme` order by date DESC");
+$query = $mysqli->query("
+    SELECT * 
+    FROM `awareness_programme` 
+    ORDER BY 
+        CASE 
+            WHEN `date` >= CURDATE() THEN 0 
+            ELSE 1 
+        END,
+        `date` ASC
+");
                     while($row = $query->fetch_assoc()):
 
                     ?>
@@ -129,6 +144,8 @@ function getAcademicTerm($inputDate) {
                     ?>
                     <tr data-id='<?php echo $row['no'] ?>' class="hover:bg-cyan-100  cursor-pointer duration-300">
                     <!-- <td class="py-3 px-6" name="no"><?php echo $row['no'] ?></td> -->
+                             <td><input type="checkbox" class="rowCheckbox" value="<?php echo $row['no']; ?>"></td>
+
                     <td class="" name="" ><?php echo $listNo ?></td>
 
                         <td class="" name="day"><?php echo $row['day']; ?></td>
@@ -173,7 +190,7 @@ function getAcademicTerm($inputDate) {
                 endwhile; ?>
                     </tbody>
                 </table>
-
+    </form>
 
 </section>
 
@@ -248,7 +265,52 @@ function getAcademicTerm($inputDate) {
 
 function PrintPage() {
 		window.print();
-	}
+	} 
+
+
+
+
+
+// تحديد الكل
+// document.getElementById("selectAll").addEventListener("click", function(){
+//     let checkboxes = document.querySelectorAll(".rowCheckbox");
+//     checkboxes.forEach(cb => cb.checked = this.checked);
+// });
+
+// حذف المحدد
+document.getElementById("deleteSelected").addEventListener("click", function(){
+    let selected = [];
+    document.querySelectorAll(".rowCheckbox:checked").forEach(cb => {
+        selected.push(cb.value);
+    });
+
+    if(selected.length === 0){
+        alert("لم يتم اختيار أي صف");
+        return;
+    }
+
+    if(confirm("هل أنت متأكد من حذف الصفوف المحددة؟")){
+        fetch("delete_multiple.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ids: selected})
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                // حذف الصفوف من الواجهة مباشرة
+                selected.forEach(id => {
+                    document.querySelector("tr[data-id='"+id+"']").remove();
+                });
+            } else {
+                alert("حدث خطأ أثناء الحذف");
+            }
+        });
+    }
+});
+
 
  
 </script>

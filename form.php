@@ -215,11 +215,7 @@ while ($row = $result->fetch_assoc()) {
         <input type="submit" name="save" value="أرسال">
     </form>
 
-   <div id="viewTableSchoolSelect" style="position: absolute; top:50%; left: 0%;">
-
- 
-
-</div>
+   <div id="viewTableSchoolSelect" style="position: absolute; top:50%; left: 0%;"></div>
 </div>
 
 
